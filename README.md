@@ -35,7 +35,7 @@ Sentiment Analysis on Product Reviews/
 ## Setup
 
 ```bash
-cd "Task 1 Sentiment Analysis on Product Reviews"
+cd "Sentiment Analysis on Product Reviews"
 pip install -r requirements.txt
 ```
 
