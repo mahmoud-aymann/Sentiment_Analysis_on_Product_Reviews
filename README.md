@@ -10,12 +10,11 @@ Demo video (Flask app running):
 ## Project structure
 
 ```text
-Task 1 Sentiment Analysis on Product Reviews/
+Sentiment Analysis on Product Reviews/
 ├── Reviews.csv                      # (not in repo) Amazon reviews CSV downloaded from Kaggle
 ├── Sentiment_Analysis_Notebook.ipynb   # EDA, preprocessing, models, evaluation, save best model
 ├── app.py                           # Flask web app (loads best_model.joblib)
 ├── requirements.txt                 # Python dependencies
-├── NOTEBOOK_GUIDE.md                # Detailed explanation of all notebook cells (in Arabic)
 ├── src/
 │   ├── __init__.py
 │   └── preprocessing.py             # Text preprocessing (NLTK, reusable function)
