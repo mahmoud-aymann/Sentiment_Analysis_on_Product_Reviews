@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Analyze{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h2>Enter a product review</h2>
+  <p class="hint">Paste or type your review text. The model will predict whether the sentiment is positive or negative.</p>
+  <form id="sentiment-form" class="sentiment-form">
+    <textarea
+      id="review-text"
+      name="text"
+      rows="5"
+      placeholder="e.g. This product is amazing! Great quality and fast delivery. Highly recommend."
+      maxlength="8000"
+    ></textarea>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" id="submit-btn">Analyze sentiment</button>
+      <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+    </div>
+  </form>
+</section>
+
+<section class="card result-card" id="result-card" aria-live="polite" hidden>
+  <h2>Result</h2>
+  <div id="result-content">
+    <div class="sentiment-badge sentiment-positive" id="badge-positive" hidden>
+      <span class="badge-icon" aria-hidden="true">✓</span>
+      <span class="badge-label">Positive</span>
+    </div>
+    <div class="sentiment-badge sentiment-negative" id="badge-negative" hidden>
+      <span class="badge-icon" aria-hidden="true">✕</span>
+      <span class="badge-label">Negative</span>
+    </div>
+    <p class="result-error" id="result-error" hidden></p>
+  </div>
+  <p class="result-hint" id="result-hint">Enter a review above and click &quot;Analyze sentiment&quot;.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const form = document.getElementById('sentiment-form');
+  const textarea = document.getElementById('review-text');
+  const submitBtn = document.getElementById('submit-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const resultCard = document.getElementById('result-card');
+  const resultHint = document.getElementById('result-hint');
+  const badgePositive = document.getElementById('badge-positive');
+  const badgeNegative = document.getElementById('badge-negative');
+  const resultError = document.getElementById('result-error');
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    submitBtn.textContent = loading ? 'Analyzing…' : 'Analyze sentiment';
+  }
+
+  function showResult(sentiment, error) {
+    resultCard.hidden = false;
+    resultHint.hidden = true;
+    // Always hide both badges and error first
+    badgePositive.hidden = true;
+    badgeNegative.hidden = true;
+    resultError.hidden = true;
+    // Extra safety: also control display style
+    badgePositive.style.display = 'none';
+    badgeNegative.style.display = 'none';
+    resultError.style.display = 'none';
+
+    if (error) {
+      resultError.textContent = error;
+      resultError.hidden = false;
+      resultError.style.display = 'block';
+      return;
+    }
+    if (sentiment === 'Positive') {
+      badgePositive.hidden = false;
+      badgePositive.style.display = 'inline-flex';
+    } else {
+      badgeNegative.hidden = false;
+      badgeNegative.style.display = 'inline-flex';
+    }
+  }
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const text = textarea.value.trim();
+    if (!text) {
+      showResult(null, 'Please enter some text.');
+      return;
+    }
+
+    setLoading(true);
+    showResult(null, 'Loading…');
+
+    try {
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        showResult(data.sentiment, null);
+      } else {
+        showResult(null, data.error || 'Something went wrong.');
+      }
+    } catch (err) {
+      showResult(null, 'Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  clearBtn.addEventListener('click', function() {
+    textarea.value = '';
+    textarea.focus();
+    resultCard.hidden = true;
+    resultHint.hidden = false;
+  });
+})();
+</script>
+{% endblock %}
+
